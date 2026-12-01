@@ -2,6 +2,16 @@
 
 Practica de DAM: aplicacion web movil de futbol con DataFlex 2025 (25.0) y MySQL 8.
 
+## Entrega del Sprint 5
+
+Versión **v5.0.0**. La ficha de cada jugador muestra sus posiciones. Para modificarlas,
+abre **Editar → Editar posiciones** y usa los botones o arrastra entre el catálogo
+y la lista del jugador. Los cambios se guardan al momento y se comprueba que no
+haya asignaciones duplicadas. El catálogo se carga aunque el jugador no tenga posiciones.
+
+Para ejecutar esta versión, usa la base de datos preparada para el Sprint 4
+y compila el proyecto.
+
 ## Entrega del 23/11/2026: Sprint 4
 
 Versión **v4.0.0**. Incluye reglas de Data Dictionary, nacionalidades mediante CodeMast y CodeType,
@@ -42,7 +52,7 @@ Los resultados se detallan en [`docs/pruebas-vistas.md`](docs/pruebas-vistas.md)
 
 ## Estado del proyecto
 
-La versión actual incluye el Sprint 4 y la gestión de contadores de equipos por
+El Sprint 4 incluyó la gestión de contadores de equipos por
 liga, con 42 comprobaciones de datos sin fallos y compilación DataFlex 25.0 x64
 sin errores ni advertencias. La preparación de la base y el alcance de la
 validación se detallan en [`docs/sprint4-diccionarios.md`](docs/sprint4-diccionarios.md).
