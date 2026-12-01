@@ -8,9 +8,11 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebCombo.pkg
 Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 
 Use SelectEquipo.wo
-Use SelectPosicion.wo
+Use SelectJugadorPosicion.wo
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
@@ -34,6 +36,15 @@ Object oZoomJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
     End_Object
 
     Set Main_DD to ojugador_DD
@@ -115,16 +126,43 @@ Object oZoomJugador is a cWebView
         Set peRegion to prBottom
         WebSetResponsive piColumnCount rmMobile to 4
 
-        Object oVerPosicionesButton is a cWebButton
+        Object oEditarPosiciones is a cWebButton
             Set piColumnSpan to 4
-            Set psCaption to "Consultar posiciones"
+            Set psCaption to "Editar posiciones"
+            Set Server to ojugador_DD
+            Set pbRender to False
 
-            // Consulta independiente: no asigna posiciones al jugador.
-            WebRegisterPath ntNavigateForwardCustom oSelectPosicion
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
 
             Procedure OnClick
+                Boolean bHasRecord bReadOnly bHasChanges
+                Get HasRecord of ojugador_DD to bHasRecord
+                Get IsViewReadOnly of oZoomJugador to bReadOnly
+                If (bReadOnly or not(bHasRecord)) Procedure_Return
+
+                Get IsViewChanged of oZoomJugador to bHasChanges
+                If bHasChanges Begin
+                    Send ShowInfoBox "Guarda o descarta los cambios de la ficha antes de editar las posiciones." "Editar posiciones"
+                    Procedure_Return
+                End
                 Send NavigatePath
             End_Procedure
+        End_Object
+
+        Object oPosicionesJugador is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 0
+            Set piColumnIndex to 0
+            Set piHeight to 165
+            Set pbFillHeight to False
+            Set pbShowSelected to False
+            Set psPlaceHolder to "Sin posiciones asignadas"
+
+            Object oNombrePosicion is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 100
+            End_Object
         End_Object
     End_Object
 
@@ -186,6 +224,8 @@ Object oZoomJugador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oEditarPosiciones to (bHasRecord and not(NavigateData.bReadOnly))
+        WebSet pbRender of oPosicionesPanel to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
