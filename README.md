@@ -1,5 +1,11 @@
 # FutbolWebApp
 
+## Sprint final en preparación
+
+La rama `feature/sprint6-final` incorpora filtros en Jugadores y la vista
+**Documentos PDF**. El alcance y las comprobaciones pendientes están en
+[`docs/sprint6-final.md`](docs/sprint6-final.md).
+
 Practica de DAM: aplicacion web movil de futbol con DataFlex 2025 (25.0) y MySQL 8.
 
 ## Entrega del Sprint 5

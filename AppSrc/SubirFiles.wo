@@ -1,0 +1,95 @@
+// Sprint final: carga y clasificación manual de documentos PDF.
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Documentos PDF"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set piMaxWidth to 1024
+
+    Function CarpetaPDF String sDestino Returns String
+        String sRaiz sCarpeta
+        Boolean bCreada
+
+        Get UploadFolder of oWebApp True to sRaiz
+        Move (sRaiz * "\\" * sDestino) to sCarpeta
+        Get CreateDirectoryRecursive sCarpeta to bCreada
+        If (not(bCreada)) Function_Return ""
+        Function_Return sCarpeta
+    End_Function
+
+    Function EsPDF String sNombre String sMime Returns Boolean
+        String sExtension
+
+        Move (Lowercase(Right(sNombre, 4))) to sExtension
+        Function_Return (sExtension = ".pdf" and (sMime = "" or Lowercase(sMime) = "application/pdf"))
+    End_Function
+
+    Function DestinoPDF String sNombre String sMime String sDestino Returns String
+        String sCarpeta
+        Boolean bPDF
+
+        Get EsPDF sNombre sMime to bPDF
+        If (not(bPDF)) Begin
+            Send ShowInfoBox "Solo se admiten archivos PDF." "Documento no válido"
+            Function_Return ""
+        End
+
+        Get CarpetaPDF of oSubirFiles sDestino to sCarpeta
+        If (sCarpeta = "") Begin
+            Send ShowInfoBox "No se ha podido preparar la carpeta de destino." "Subir documento"
+            Function_Return ""
+        End
+        Function_Return (sCarpeta * "\\" * ExtractFileName(sNombre))
+    End_Function
+
+    Object oPanel is a cWebPanel
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 4
+
+        Object oSubirBlanco is a cWebFileUploadButton
+            Set psCaption to "Subir PDF a blanco"
+            Set psAccept to "application/pdf,.pdf"
+            Set pbMultiFile to True
+            Set piColumnSpan to 12
+
+            Function OnFileUpload String sNombre BigInt iBytes String sMime Returns String
+                Get DestinoPDF of oSubirFiles sNombre sMime "blanco" to sNombre
+                Function_Return sNombre
+            End_Function
+        End_Object
+
+        Object oBlanco is a cWebGroup
+            Set psCaption to "Blanco"
+            Set psCSSClass to "PdfDropZone PdfDropZoneBlanco"
+            Set piColumnSpan to 6
+            WebSetResponsive piColumnSpan rmMobile to 4
+        End_Object
+
+        Object oNegro is a cWebGroup
+            Set psCaption to "Negro"
+            Set psCSSClass to "PdfDropZone PdfDropZoneNegro"
+            Set piColumnIndex to 6
+            Set piColumnSpan to 6
+            WebSetResponsive piColumnIndex rmMobile to 0
+            WebSetResponsive piColumnSpan rmMobile to 4
+        End_Object
+    End_Object
+
+    Object oArrastrarPDF is a cWebDragDropFileHelper
+        Function OnFileDrop String sNombre BigInt iBytes String sMime Handle hoDestino WebDropPosition ePosicion Returns String
+            If (hoDestino = oBlanco) Get DestinoPDF of oSubirFiles sNombre sMime "blanco" to sNombre
+            Else If (hoDestino = oNegro) Get DestinoPDF of oSubirFiles sNombre sMime "negro" to sNombre
+            Else Move "" to sNombre
+            Function_Return sNombre
+        End_Function
+    End_Object
+
+    Send RegisterDropTarget of oArrastrarPDF oBlanco C_WebDropOnControl
+    Send RegisterDropTarget of oArrastrarPDF oNegro C_WebDropOnControl
+End_Object

@@ -11,6 +11,7 @@
 *.bak
 *.tmp
 *.loc
+*.err
 /IdeSrc/
 /AppSrc/config/classlist.xml
 
@@ -32,6 +33,11 @@ dfconn*.ini
 /Data/*.dat
 /Data/*.hdr
 /Data/*.k[0-9]*
+/Data/Uploads/*
+!/Data/Uploads/blanco/
+!/Data/Uploads/blanco/.gitkeep
+!/Data/Uploads/negro/
+!/Data/Uploads/negro/.gitkeep
 
 # Archivos del sistema y editores
 Thumbs.db

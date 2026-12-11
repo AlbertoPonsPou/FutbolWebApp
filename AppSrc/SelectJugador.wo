@@ -7,6 +7,10 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebForm.pkg
+Use cWebButton.pkg
 Use ZoomJugador.wo
 
 Use cligaDataDictionary.dd
@@ -30,11 +34,87 @@ Object oSelectJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
+
+        { WebProperty=Server }
+        Property String psFiltroNacionalidad ""
+        { WebProperty=Server }
+        Property Integer piFiltroEquipo 0
+        { WebProperty=Server }
+        Property Integer piFiltroLiga 0
+
+        Procedure OnConstrain
+            String sNacionalidad
+            Integer iEquipo iLiga
+
+            Forward Send OnConstrain
+            WebGet psFiltroNacionalidad to sNacionalidad
+            WebGet piFiltroEquipo to iEquipo
+            WebGet piFiltroLiga to iLiga
+
+            If (Trim(sNacionalidad) <> "") Constrain jugador.Nacionalidad EQ sNacionalidad
+            If (iEquipo > 0) Constrain jugador.EquipoID EQ iEquipo
+            If (iLiga > 0) Constrain equipo.LigaID EQ iLiga
+        End_Procedure
     End_Object
 
     Set Main_DD to ojugador_DD
     Set Server to ojugador_DD
 
+    Object oFiltros is a cWebGroup
+        Set psCaption to "Filtros"
+        Set piColumnCount to 12
+        Set piColumnSpan to 0
+
+        Object oFiltroNacionalidad is a cWebForm
+            Set psLabel to "Nacionalidad"
+            Set psPlaceHolder to "Ej.: España"
+            Set piColumnSpan to 4
+        End_Object
+
+        Object oFiltroEquipo is a cWebForm
+            Set psLabel to "ID de equipo"
+            Set psPlaceHolder to "Todos"
+            Set piColumnSpan to 2
+        End_Object
+
+        Object oFiltroLiga is a cWebForm
+            Set psLabel to "ID de liga"
+            Set psPlaceHolder to "Todas"
+            Set piColumnSpan to 2
+        End_Object
+
+        Object oAplicarFiltros is a cWebButton
+            Set psCaption to "Aplicar filtros"
+            Set piColumnSpan to 2
+
+            Procedure OnClick
+                String sNacionalidad sEquipo sLiga
+
+                WebGet psValue of oFiltroNacionalidad to sNacionalidad
+                WebGet psValue of oFiltroEquipo to sEquipo
+                WebGet psValue of oFiltroLiga to sLiga
+                WebSet psFiltroNacionalidad of ojugador_DD to (Trim(sNacionalidad))
+                WebSet piFiltroEquipo of ojugador_DD to (Integer(sEquipo))
+                WebSet piFiltroLiga of ojugador_DD to (Integer(sLiga))
+                Send RefreshListFromDD of oList
+            End_Procedure
+        End_Object
+
+        Object oLimpiarFiltros is a cWebButton
+            Set psCaption to "Limpiar"
+            Set piColumnSpan to 2
+
+            Procedure OnClick
+                WebSet psValue of oFiltroNacionalidad to ""
+                WebSet psValue of oFiltroEquipo to ""
+                WebSet psValue of oFiltroLiga to ""
+                WebSet psFiltroNacionalidad of ojugador_DD to ""
+                WebSet piFiltroEquipo of ojugador_DD to 0
+                WebSet piFiltroLiga of ojugador_DD to 0
+                Send RefreshListFromDD of oList
+            End_Procedure
+        End_Object
+    End_Object
 
     Object oList is a cWebList
         Set piColumnSpan to 0
